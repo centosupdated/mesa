@@ -21,7 +21,7 @@
 %define with_llvm 1
 %endif
 
-%ifarch s390 s390x
+%ifarch s390 s390x aarch64
 %define with_hardware 0
 %ifarch s390
 %define base_drivers swrast
@@ -42,13 +42,13 @@
 
 %define _default_patch_fuzz 2
 
-%define gitdate 20131023
+%define gitdate 20131218
 #% define snapshot 
 
 Summary: Mesa graphics libraries
 Name: mesa
-Version: 9.2
-Release: 3.%{gitdate}%{?dist}
+Version: 9.2.5
+Release: 5.%{gitdate}%{?dist}
 License: MIT
 Group: System Environment/Libraries
 URL: http://www.mesa3d.org
@@ -71,6 +71,13 @@ Patch15: mesa-9.2-hardware-float.patch
 Patch16: mesa-9.2-no-useless-vdpau.patch
 Patch20: mesa-9.2-evergreen-big-endian.patch
 Patch21: add-kaveri-berlin-pciid.patch
+Patch22: 0001-r600g-fix-SUMO2-pci-id.patch
+
+# fix copy sub buffer on swrast
+Patch30: 0001-swrast-gallium-classic-add-MESA_copy_sub_buffer-supp.patch
+
+# fix GLX defaults against binary
+Patch40: 0001-glx-Fix-the-default-values-for-GLXFBConfig-attribute.patch
 
 BuildRequires: pkgconfig autoconf automake libtool
 %if %{with_hardware}
@@ -119,6 +126,7 @@ Mesa
 Summary: Mesa libGL runtime libraries and DRI drivers
 Group: System Environment/Libraries
 Provides: libGL
+Requires: mesa-libglapi = %{version}-%{release}
 
 %description libGL
 Mesa libGL runtime library.
@@ -126,6 +134,7 @@ Mesa libGL runtime library.
 %package libEGL
 Summary: Mesa libEGL runtime libraries
 Group: System Environment/Libraries
+Requires: mesa-libgbm = %{version}-%{release}
 
 %description libEGL
 Mesa libEGL runtime libraries
@@ -133,6 +142,7 @@ Mesa libEGL runtime libraries
 %package libGLES
 Summary: Mesa libGLES runtime libraries
 Group: System Environment/Libraries
+Requires: mesa-libglapi = %{version}-%{release}
 
 %description libGLES
 Mesa GLES runtime libraries
@@ -149,7 +159,7 @@ Mesa driver filesystem
 Summary: Mesa-based DRI drivers
 Group: User Interface/X Hardware Support
 Requires: mesa-filesystem%{?_isa}
-Obsoletes: mesa-dri-drivers-dri1 < 7.12
+Obsoletes: mesa-dri1-drivers < 7.12
 Obsoletes: mesa-dri-llvmcore <= 7.12
 %description dri-drivers
 Mesa-based DRI drivers.
@@ -196,6 +206,7 @@ Mesa libGLES development package
 Summary: Mesa offscreen rendering libraries
 Group: System Environment/Libraries
 Provides: libOSMesa
+Requires: mesa-libglapi = %{version}-%{release}
 
 %description libOSMesa
 Mesa offscreen rendering libraries
@@ -214,6 +225,7 @@ Mesa offscreen rendering development package
 Summary: Mesa gbm library
 Group: System Environment/Libraries
 Provides: libgbm
+Requires: mesa-libglapi = %{version}-%{release}
 
 %description libgbm
 Mesa gbm runtime library.
@@ -298,6 +310,9 @@ grep -q ^/ src/gallium/auxiliary/vl/vl_decoder.c && exit 1
 %patch16 -p1 -b .vdpau
 %patch20 -p1 -b .egbe
 %patch21 -p1 -b .kaveri
+%patch22 -p1 -b .sumo2
+%patch30 -p1 -b .copysub
+%patch40 -p1 -b .fixglx
 
 %if 0%{with_private_llvm}
 sed -i 's/llvm-config/mesa-private-llvm-config-%{__isa_bits}/g' configure.ac
@@ -597,6 +612,27 @@ rm -rf $RPM_BUILD_ROOT
 %endif
 
 %changelog
+* Mon Feb 24 2014 Dave Airlie <airlied@redhat.com> 9.2.5-5.20131218
+- fix GLX attribs against binary drivers (#1064117)
+
+* Wed Feb 12 2014 Adam Jackson <ajax@redhat.com> 9.2.5-4.20131218
+- Mass rebuild
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 9.2.5-3.20131218
+- Mass rebuild 2014-01-24
+
+* Tue Jan 14 2014 Dave Airlie <airlied@redhat.com> 9.2.5-2.20131218
+- obsolete correct dri1 drivers package (#1043903)
+
+* Mon Jan 13 2014 Dave Airlie <airlied@redhat.com> 9.2.5-1.20131218
+- rebase to final 9.2.5 release + copy sub buffer enable for swrast
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 9.2-5.20131023
+- Mass rebuild 2013-12-27
+
+* Wed Nov 06 2013 Dave Airlie <airlied@redhat.com> 9.2-4.20131023
+- fix build for now on aarch64
+
 * Thu Oct 31 2013 Jerome Glisse <jglisse@redhat.com> 9.2-3.20131023
 - Add missing kaveri pci id
 
