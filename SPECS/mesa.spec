@@ -48,7 +48,7 @@
 Summary: Mesa graphics libraries
 Name: mesa
 Version: 9.2.5
-Release: 5.%{gitdate}%{?dist}
+Release: 6.%{gitdate}%{?dist}
 License: MIT
 Group: System Environment/Libraries
 URL: http://www.mesa3d.org
@@ -78,6 +78,9 @@ Patch30: 0001-swrast-gallium-classic-add-MESA_copy_sub_buffer-supp.patch
 
 # fix GLX defaults against binary
 Patch40: 0001-glx-Fix-the-default-values-for-GLXFBConfig-attribute.patch
+
+# Z stream fix big endian
+Patch50: mesa-big-endian-fixes.patch
 
 BuildRequires: pkgconfig autoconf automake libtool
 %if %{with_hardware}
@@ -313,6 +316,7 @@ grep -q ^/ src/gallium/auxiliary/vl/vl_decoder.c && exit 1
 %patch22 -p1 -b .sumo2
 %patch30 -p1 -b .copysub
 %patch40 -p1 -b .fixglx
+%patch50 -p1 -b .bigfix
 
 %if 0%{with_private_llvm}
 sed -i 's/llvm-config/mesa-private-llvm-config-%{__isa_bits}/g' configure.ac
@@ -612,6 +616,9 @@ rm -rf $RPM_BUILD_ROOT
 %endif
 
 %changelog
+* Fri Sep 19 2014 Dave Airlie <airlied@redhat.com> 9.2.5-6.20131218
+- fix big endian depth rendering (#1144237)
+
 * Mon Feb 24 2014 Dave Airlie <airlied@redhat.com> 9.2.5-5.20131218
 - fix GLX attribs against binary drivers (#1064117)
 
