@@ -51,7 +51,7 @@
 Name:           mesa
 Summary:        Mesa graphics libraries
 Version:        18.3.1
-Release:        2%{?rctag:.%{rctag}}%{?dist}
+Release:        5%{?rctag:.%{rctag}}%{?dist}
 
 License:        MIT
 URL:            http://www.mesa3d.org
@@ -70,6 +70,8 @@ Patch3:         0003-evergreen-big-endian.patch
 Patch10:        glvnd-fix-gl-dot-pc.patch
 Patch21:        mesa-18.0.2-gallium-osmesa.patch
 Patch30:        shmfix.patch
+Patch31:        0001-glx-fix-shared-memory-leak-in-X11.patch
+Patch32:        fix-llvmpipe-remote-shm.patch
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
@@ -620,6 +622,15 @@ done
 %endif
 
 %changelog
+* Thu Apr 04 2019 Dave Airlie <airlied@redhat.com> - 18.3.1-5
+- Fix remote shm detection again
+
+* Tue Mar 26 2019 Dave Airlie <airlied@redhat.com> - 18.3.1-4
+- Fix remove shm detection
+
+* Wed Mar 20 2019 Dave Airlie <airlied@redhat.com> - 18.3.1-3
+- Add shm leak fix
+
 * Tue Jan 29 2019 Dave Airlie <airlied@redhat.com> - 18.3.1-2
 - fix shm swrast
 
