@@ -41,7 +41,7 @@
 Name:           mesa
 Summary:        Mesa graphics libraries
 Version:        19.1.4
-Release:        2%{?rctag:.%{rctag}}%{?dist}
+Release:        3%{?rctag:.%{rctag}}%{?dist}
 
 License:        MIT
 URL:            http://www.mesa3d.org
@@ -58,6 +58,7 @@ Source4:        Mesa-MLAA-License-Clarification-Email.txt
 Source5:	glesv2.pc
 
 Patch0:		0001-mesa-add-support-for-CET-to-x86-x86-64-asm-files.patch
+Patch1:		0001-llvmpipe-use-ppc64le-ppc64-Large-code-model-for-JIT-.patch
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
 
@@ -601,6 +602,9 @@ done
 %endif
 
 %changelog
+* Mon Nov 25 2019 Ben Crocker <bcrocker@redhat.com> - 19.1.4-3
+- Patch to require Large CodeModel for llvmpipe on ppc64
+
 * Fri Aug 09 2019 Dave Airlie <airlied@redhat.com> - 19.1.4-2
 - Add CET support to asm files
 
