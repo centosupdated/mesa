@@ -61,7 +61,7 @@
 Summary: Mesa graphics libraries
 Name: mesa
 Version: 18.3.4
-Release: 6%{?dist}
+Release: 7%{?dist}
 License: MIT
 Group: System Environment/Libraries
 URL: http://www.mesa3d.org
@@ -668,6 +668,9 @@ rm -rf $RPM_BUILD_ROOT
 %endif
 
 %changelog
+* Thu Jan 23 2020 Tomas Pelka <tpelka@redhat.com> - 18.3.4-7
+- bump version and rebuild to avoind conflict with 7.7.z build (#1543572)
+
 * Mon Jan 06 2020 Ben Crocker <bcrocker@redhat.com> - 18.3.4-6
 - Patch to require Large CodeModel for llvmpipe on ppc64/ppc64le (#1543572)
 
