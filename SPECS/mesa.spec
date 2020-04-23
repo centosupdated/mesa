@@ -36,12 +36,12 @@
 
 %global sanitize 0
 
-%global rctag rc4
+#global rctag rc4
 
 Name:           mesa
 Summary:        Mesa graphics libraries
-Version:        19.3.0
-Release:        3%{?rctag:.%{rctag}}%{?dist}
+Version:        19.3.4
+Release:        2%{?rctag:.%{rctag}}%{?dist}
 
 License:        MIT
 URL:            http://www.mesa3d.org
@@ -55,7 +55,12 @@ Source3:        Makefile
 # Fedora opts to ignore the optional part of clause 2 and treat that code as 2 clause BSD.
 Source4:        Mesa-MLAA-License-Clarification-Email.txt
 
-Patch1:		0001-llvmpipe-ppc-fix-if-ifdef-confusion-in-backport.patch
+# fix for shm black images with Xephyr (#1798702)
+# upstream in 19.3.5 most likely
+Patch0: 0001-dri-add-another-get-shm-variant.patch
+Patch1: 0002-glx-add-getImageShm2-path.patch
+Patch2: dri-shm-fix-put-image.patch
+
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
 
@@ -538,6 +543,15 @@ done
 %endif
 
 %changelog
+* Thu Feb 20 2020 Dave Airlie <airlied@redhat.com> - 19.3.4-2
+- Fix put image shm fallback path.
+
+* Sat Feb 15 2020 Dave Airlie <airlied@redhat.com> - 19.3.4-1
+- Update to 19.3.4 release (s390x fix)
+
+* Thu Jan 30 2020 Dave Airlie <airlied@redhat.com> - 19.3.3-1
+- Update to 19.3.3 release
+
 * Mon Nov 25 2019 Dave Airlie <airlied@redhat.com> - 19.3.0-3
 - drop khr-devel subpackage from here
 
