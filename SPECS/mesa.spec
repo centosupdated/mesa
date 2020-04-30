@@ -61,7 +61,7 @@
 Summary: Mesa graphics libraries
 Name: mesa
 Version: 18.3.4
-Release: 7%{?dist}
+Release: 6%{?dist}.1
 License: MIT
 Group: System Environment/Libraries
 URL: http://www.mesa3d.org
@@ -86,6 +86,9 @@ Patch3: fix-timeout-warnings.patch
 Patch4: 0001-glx-fix-shared-memory-leak-in-X11.patch
 # fix remove shm
 Patch5: fix-llvmpipe-remote-shm.patch
+Patch6: dri-shm-fix-put-image.patch
+Patch7: 0001-dri-add-another-get-shm-variant.patch
+Patch8: 0002-glx-add-getImageShm2-path.patch
 
 Patch12: mesa-8.0.1-fix-16bpp.patch
 Patch15: mesa-9.2-hardware-float.patch
@@ -345,6 +348,9 @@ grep -q ^/ src/gallium/auxiliary/vl/vl_decoder.c && exit 1
 %patch3 -p1 -b .timeout
 %patch4 -p1 -b .shmleak
 %patch5 -p1 -b .shmremote
+%patch6 -p1 -b .shmputfix
+%patch7 -p1 -b .shmget1
+%patch8 -p1 -b .shmget2
 
 #patch12 -p1 -b .16bpp
 
@@ -668,8 +674,8 @@ rm -rf $RPM_BUILD_ROOT
 %endif
 
 %changelog
-* Thu Jan 23 2020 Tomas Pelka <tpelka@redhat.com> - 18.3.4-7
-- bump version and rebuild to avoind conflict with 7.7.z build (#1543572)
+* Fri Mar 13 2020 Dave Airlie <airlied@redhat.com> - 18.3.4-6.1
+- Backport put/get shm fixes to EL7 (#1749699)
 
 * Mon Jan 06 2020 Ben Crocker <bcrocker@redhat.com> - 18.3.4-6
 - Patch to require Large CodeModel for llvmpipe on ppc64/ppc64le (#1543572)
