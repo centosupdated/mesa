@@ -61,7 +61,7 @@
 Summary: Mesa graphics libraries
 Name: mesa
 Version: 18.3.4
-Release: 5%{?dist}
+Release: 9%{?dist}
 License: MIT
 Group: System Environment/Libraries
 URL: http://www.mesa3d.org
@@ -86,11 +86,21 @@ Patch3: fix-timeout-warnings.patch
 Patch4: 0001-glx-fix-shared-memory-leak-in-X11.patch
 # fix remove shm
 Patch5: fix-llvmpipe-remote-shm.patch
+Patch6: dri-shm-fix-put-image.patch
+Patch7: 0001-dri-add-another-get-shm-variant.patch
+Patch8: 0002-glx-add-getImageShm2-path.patch
 
 Patch12: mesa-8.0.1-fix-16bpp.patch
 Patch15: mesa-9.2-hardware-float.patch
 Patch20: mesa-10.2-evergreen-big-endian.patch
 Patch21: 0001-pkgconfig-Fix-gl.pc-when-glvnd-is-enabled.patch
+
+Patch31: 0001-llvmpipe-use-ppc64le-ppc64-Large-code-model-for-JIT-.patch
+
+# i965 multi-screen fix
+Patch40: 0001-i965-initialize-bo_reuse-when-creating-brw_bufmgr.patch
+Patch41: 0002-i965-store-DRM-fd-on-intel_screen.patch
+Patch42: 0003-i965-share-buffer-managers-across-screens.patch
 
 BuildRequires: pkgconfig autoconf automake libtool
 %if %{with_hardware}
@@ -342,12 +352,19 @@ grep -q ^/ src/gallium/auxiliary/vl/vl_decoder.c && exit 1
 %patch3 -p1 -b .timeout
 %patch4 -p1 -b .shmleak
 %patch5 -p1 -b .shmremote
+%patch6 -p1 -b .shmputfix
+%patch7 -p1 -b .shmget1
+%patch8 -p1 -b .shmget2
 
 #patch12 -p1 -b .16bpp
 
 %patch15 -p1 -b .hwfloat
 #patch20 -p1 -b .egbe
 #%patch21 -p1 -b .glpc
+%patch31 -p1 -b .codemodel
+%patch40 -p1 -b .multi965.1
+%patch41 -p1 -b .multi965.2
+%patch42 -p1 -b .multi965.3
 
 %if 0%{with_private_llvm}
 sed -i 's/\[llvm-config\]/\[llvm-private-config-%{__isa_bits}\]/g' configure.ac
@@ -664,6 +681,18 @@ rm -rf $RPM_BUILD_ROOT
 %endif
 
 %changelog
+* Mon Apr 20 2020 Adam Jackson <ajax@redhat.com> - 18.3.4-9
+- Fix context sharing with multiple screens for i965
+
+* Fri Mar 13 2020 Dave Airlie <airlied@redhat.com> - 18.3.4-8
+- Backport put/get shm fixes to EL7 (#1749699)
+
+* Thu Jan 23 2020 Tomas Pelka <tpelka@redhat.com> - 18.3.4-7
+- bump version and rebuild to avoind conflict with 7.7.z build (#1543572)
+
+* Mon Jan 06 2020 Ben Crocker <bcrocker@redhat.com> - 18.3.4-6
+- Patch to require Large CodeModel for llvmpipe on ppc64/ppc64le (#1543572)
+
 * Thu Apr 04 2019 Dave Airlie <airlied@redhat.com> - 18.3.4-5
 - fix remote shm patch
 
