@@ -41,8 +41,8 @@
 
 Name:           mesa
 Summary:        Mesa graphics libraries
-Version:        20.1.0
-Release:        1%{?rctag:.%{rctag}}%{?dist}
+Version:        20.1.2
+Release:        3%{?rctag:.%{rctag}}%{?dist}
 
 License:        MIT
 URL:            http://www.mesa3d.org
@@ -56,8 +56,14 @@ Source3:        Makefile
 # Fedora opts to ignore the optional part of clause 2 and treat that code as 2 clause BSD.
 Source4:        Mesa-MLAA-License-Clarification-Email.txt
 
-# fix for shm black images with Xephyr (#1798702)
-# upstream in 19.3.5 most likely
+# fix llvmpipe big-endian (#1847064)
+Patch1: 0001-gallivm-nir-fix-const-loading-on-big-endian-systems.patch
+Patch2: 0001-glsl-fix-constant-packing-for-64-bit-big-endian.patch
+Patch3: 0001-gallivm-nir-fix-big-endian-64-bit-splitting-merging.patch
+
+# Add support for TU11x nvidia
+Patch10: 0001-nir-use-bitfield_insert-instead-of-bfi-in-nir_lower_.patch
+Patch11: nouveau-tu1xx-support.patch
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
@@ -545,6 +551,20 @@ done
 %endif
 
 %changelog
+* Mon Jun 29 2020 Dave Airlie <airlied@redhat.com> - 20.1.2-3
+- a fix on top of the big-endian fix (#1847064)
+
+* Mon Jun 29 2020 Dave Airlie <airlied@redhat.com> - 20.1.2-2
+- add another fix for big-endian llvmpipe (#1847064)
+
+* Mon Jun 29 2020 Dave Airlie <airlied@redhat.com> - 20.1.2-1
+- Update to 20.1.2
+- add fix for big-endian llvmpipe (#1847064)
+
+* Thu Jun 11 2020 Dave Airlie <airlied@redhat.com> - 20.1.1-1
+- Update to 20.1.1
+- Add support for turing
+
 * Thu May 28 2020 Dave Airlie <airlied@redhat.com> - 20.1.0-1
 - Update to 20.1.0 final
 
