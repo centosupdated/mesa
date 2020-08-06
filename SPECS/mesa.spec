@@ -41,8 +41,8 @@
 
 Name:           mesa
 Summary:        Mesa graphics libraries
-Version:        20.1.2
-Release:        3%{?rctag:.%{rctag}}%{?dist}
+Version:        20.1.4
+Release:        1%{?rctag:.%{rctag}}%{?dist}
 
 License:        MIT
 URL:            http://www.mesa3d.org
@@ -55,11 +55,6 @@ Source3:        Makefile
 # Source4 contains email correspondence clarifying the license terms.
 # Fedora opts to ignore the optional part of clause 2 and treat that code as 2 clause BSD.
 Source4:        Mesa-MLAA-License-Clarification-Email.txt
-
-# fix llvmpipe big-endian (#1847064)
-Patch1: 0001-gallivm-nir-fix-const-loading-on-big-endian-systems.patch
-Patch2: 0001-glsl-fix-constant-packing-for-64-bit-big-endian.patch
-Patch3: 0001-gallivm-nir-fix-big-endian-64-bit-splitting-merging.patch
 
 # Add support for TU11x nvidia
 Patch10: 0001-nir-use-bitfield_insert-instead-of-bfi-in-nir_lower_.patch
@@ -551,6 +546,10 @@ done
 %endif
 
 %changelog
+* Wed Aug 05 2020 Dave Airlie <airlied@redhat.com> - 20.1.4-1
+- Update to 20.1.4
+- Update nouveau tu1xx support patch (Karol)
+
 * Mon Jun 29 2020 Dave Airlie <airlied@redhat.com> - 20.1.2-3
 - a fix on top of the big-endian fix (#1847064)
 
