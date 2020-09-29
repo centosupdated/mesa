@@ -61,7 +61,7 @@
 Summary: Mesa graphics libraries
 Name: mesa
 Version: 18.3.4
-Release: 7%{?dist}.1
+Release: 10%{?dist}
 License: MIT
 Group: System Environment/Libraries
 URL: http://www.mesa3d.org
@@ -96,7 +96,6 @@ Patch20: mesa-10.2-evergreen-big-endian.patch
 Patch21: 0001-pkgconfig-Fix-gl.pc-when-glvnd-is-enabled.patch
 
 Patch31: 0001-llvmpipe-use-ppc64le-ppc64-Large-code-model-for-JIT-.patch
-
 
 BuildRequires: pkgconfig autoconf automake libtool
 %if %{with_hardware}
@@ -674,7 +673,13 @@ rm -rf $RPM_BUILD_ROOT
 %endif
 
 %changelog
-* Fri Mar 13 2020 Dave Airlie <airlied@redhat.com> - 18.3.4-7.1
+* Thu Jun 18 2020 Adam Jackson <ajax@redhat.com> - 18.3.4-10
+- Revert the previous fix due to regressions in Firefox, Chrome, etc.
+
+* Mon Apr 20 2020 Adam Jackson <ajax@redhat.com> - 18.3.4-9
+- Fix context sharing with multiple screens for i965
+
+* Fri Mar 13 2020 Dave Airlie <airlied@redhat.com> - 18.3.4-8
 - Backport put/get shm fixes to EL7 (#1749699)
 
 * Thu Jan 23 2020 Tomas Pelka <tpelka@redhat.com> - 18.3.4-7
