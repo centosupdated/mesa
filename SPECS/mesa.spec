@@ -43,8 +43,8 @@
 
 Name:           mesa
 Summary:        Mesa graphics libraries
-Version:        20.3.0
-Release:        2%{?rctag:.%{rctag}}%{?dist}
+Version:        20.3.1
+Release:        1%{?rctag:.%{rctag}}%{?dist}
 
 License:        MIT
 URL:            http://www.mesa3d.org
@@ -59,7 +59,6 @@ Source3:        Makefile
 Source4:        Mesa-MLAA-License-Clarification-Email.txt
 
 Patch0:	lavapipe-disable-env-var.patch
-Patch1: 0001-radeonsi-fix-regression-on-gpus-using-the-radeon-win.patch
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
@@ -552,6 +551,9 @@ done
 %endif
 
 %changelog
+* Mon Dec 21 2020 Dave Airlie <airlied@redhat.com> - 20.3.1-1
+- Update to 20.3.1 for radeon fix
+
 * Mon Dec 07 2020 Dave Airlie <airlied@redhat.com> - 20.3.0-2
 - Fix regression with radeon si/cik cards
 

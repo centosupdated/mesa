@@ -1,4 +1,4 @@
-VERSION ?= 20.3.0
+VERSION ?= 20.3.1
 SANITIZE ?= 1
 
 DIRNAME = mesa-${VERSION}
