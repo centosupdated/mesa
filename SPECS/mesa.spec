@@ -43,7 +43,7 @@
 
 Name:           mesa
 Summary:        Mesa graphics libraries
-Version:        20.3.1
+Version:        20.3.2
 Release:        1%{?rctag:.%{rctag}}%{?dist}
 
 License:        MIT
@@ -551,6 +551,9 @@ done
 %endif
 
 %changelog
+* Mon Jan 11 2021 Dave Airlie <airlied@redhat.com> - 20.3.2-1
+- Update to 20.3.2 for upstream fixes
+
 * Mon Dec 21 2020 Dave Airlie <airlied@redhat.com> - 20.3.1-1
 - Update to 20.3.1 for radeon fix
 
