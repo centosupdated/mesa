@@ -44,7 +44,7 @@
 Name:           mesa
 Summary:        Mesa graphics libraries
 Version:        20.3.3
-Release:        1%{?rctag:.%{rctag}}%{?dist}
+Release:        2%{?rctag:.%{rctag}}%{?dist}
 
 License:        MIT
 URL:            http://www.mesa3d.org
@@ -61,6 +61,8 @@ Source4:        Mesa-MLAA-License-Clarification-Email.txt
 Patch0:	lavapipe-disable-env-var.patch
 Patch1: mesa-20.3.3-stable-fixes.patch
 Patch2: anv-remove-warning.patch
+
+Patch10: cpu-affinity-fixes-20.3.3.patch
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
@@ -553,6 +555,9 @@ done
 %endif
 
 %changelog
+* Fri Mar 26 2021 Dave Airlie <airlied@redhat.com> - 20.3.3-2
+- Fix CPU affinity memory corruption crash (#1938788)
+
 * Tue Feb 16 2021 Dave Airlie <airlied@redhat.com> - 20.3.3-1
 - Update to 20.3.3 + upstream fixes for qemu regression
 
