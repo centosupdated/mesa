@@ -39,7 +39,7 @@
 
 Name:           mesa
 Summary:        Mesa graphics libraries
-Version:        21.1.1
+Version:        21.1.3
 Release:        1%{?rctag:.%{rctag}}%{?dist}
 
 License:        MIT
@@ -546,6 +546,12 @@ done
 %endif
 
 %changelog
+* Sat Jun 19 2021 Dave Airlie <airlied@redhat.com> - 21.1.3-1
+- rebase to 21.1.3
+
+* Tue Jun 01 2021 Dave Airlie <airlied@redhat.com> - 21.1.1-2
+- rebuild against llvm 12
+
 * Thu May 20 2021 Dave Airlie <airlied@redhat.com> - 21.1.1-1
 - Update to 21.1.1
 
