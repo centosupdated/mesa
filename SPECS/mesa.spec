@@ -40,7 +40,7 @@
 Name:           mesa
 Summary:        Mesa graphics libraries
 Version:        21.1.3
-Release:        1%{?rctag:.%{rctag}}%{?dist}
+Release:        1%{?rctag:.%{rctag}}%{?dist}.0.1
 
 License:        MIT
 URL:            http://www.mesa3d.org
