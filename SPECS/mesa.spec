@@ -39,8 +39,8 @@
 
 Name:           mesa
 Summary:        Mesa graphics libraries
-Version:        21.1.3
-Release:        1%{?rctag:.%{rctag}}%{?dist}.0.1
+Version:        21.1.5
+Release:        1%{?rctag:.%{rctag}}%{?dist}
 
 License:        MIT
 URL:            http://www.mesa3d.org
@@ -55,6 +55,7 @@ Source3:        Makefile
 Source4:        Mesa-MLAA-License-Clarification-Email.txt
 
 Patch0:	lavapipe-disable-env-var.patch
+Patch1: mesa-vk-wsi-sw-fixes.patch
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
@@ -546,6 +547,9 @@ done
 %endif
 
 %changelog
+* Thu Jul 22 2021 Dave Airlie <airlied@redhat.com> - 21.1.5-1
+- Fix vulkan sw with wayland, pull in .4 + .5 fixes
+
 * Sat Jun 19 2021 Dave Airlie <airlied@redhat.com> - 21.1.3-1
 - rebase to 21.1.3
 
