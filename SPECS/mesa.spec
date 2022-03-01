@@ -56,7 +56,7 @@
 
 Name:           mesa
 Summary:        Mesa graphics libraries
-%global ver 21.1.5
+%global ver 21.3.4
 Version:        %{lua:ver = string.gsub(rpm.expand("%{ver}"), "-", "~"); print(ver)}
 Release:        2%{?dist}
 License:        MIT
@@ -68,7 +68,11 @@ Source0:        https://mesa.freedesktop.org/archive/%{name}-%{ver}.tar.xz
 # Fedora opts to ignore the optional part of clause 2 and treat that code as 2 clause BSD.
 Source1:        Mesa-MLAA-License-Clarification-Email.txt
 
-Patch1: mesa-vk-wsi-sw-fixes.patch
+# Patches to fix Intel blinking, see:
+# https://gitlab.freedesktop.org/pzanoni/mesa/-/commit/07dc3d4238e57901ccf98e0b506d9aad2c86b9d9
+# https://bugzilla.redhat.com/show_bug.cgi?id=2036600
+# https://bugzilla.redhat.com/show_bug.cgi?id=2040771
+Patch0001: 0001-iris-implement-inter-context-busy-tracking.patch
 
 BuildRequires:  meson >= 0.45
 BuildRequires:  gcc
@@ -309,14 +313,6 @@ Requires:       vulkan%{_isa}
 %description vulkan-drivers
 The drivers with support for the Vulkan API.
 
-%package vulkan-devel
-Summary:        Mesa Vulkan development files
-Requires:       %{name}-vulkan-drivers%{?_isa} = %{?epoch:%{epoch}:}%{version}-%{release}
-Requires:       vulkan-devel
-
-%description vulkan-devel
-Headers for development with the Vulkan API.
-
 %prep
 %autosetup -n %{name}-%{ver} -p1
 cp %{SOURCE1} docs/
@@ -553,6 +549,8 @@ popd
 %{_libdir}/dri/ili9225_dri.so
 %{_libdir}/dri/ili9341_dri.so
 %{_libdir}/dri/imx-dcss_dri.so
+%{_libdir}/dri/kirin_dri.so
+%{_libdir}/dri/mali-dp_dri.so
 %{_libdir}/dri/mediatek_dri.so
 %{_libdir}/dri/meson_dri.so
 %{_libdir}/dri/mi0283qt_dri.so
@@ -605,11 +603,19 @@ popd
 %endif
 %endif
 
-%ifarch %{ix86} x86_64
-%files vulkan-devel
-%endif
-
 %changelog
+* Tue Jan 25 2022 Dave Airlie <airlied@redhat.com> - 21.3.4-2
+- Add iris regression fix.
+
+* Fri Jan 21 2022 Dave Airlie <airlied@redhat.com> - 21.3.4-1
+- Update to mesa 21.3.4 - contains gbm and memory leak fixes.
+
+* Wed Dec 01 2021 Dave Airlie <airlied@redhat.com> - 21.3.0-2
+- Drop unused package
+
+* Tue Nov 23 2021 Dave Airlie <airlied@redhat.com> - 21.3.0-1
+- Update to mesa 21.3.0
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 21.1.5-2
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
