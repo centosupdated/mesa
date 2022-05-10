@@ -39,7 +39,7 @@
 
 Name:           mesa
 Summary:        Mesa graphics libraries
-Version:        21.1.5
+Version:        21.3.4
 Release:        1%{?rctag:.%{rctag}}%{?dist}
 
 License:        MIT
@@ -55,7 +55,12 @@ Source3:        Makefile
 Source4:        Mesa-MLAA-License-Clarification-Email.txt
 
 Patch0:	lavapipe-disable-env-var.patch
-Patch1: mesa-vk-wsi-sw-fixes.patch
+
+# Patches to fix Intel blinking, see:
+# https://gitlab.freedesktop.org/pzanoni/mesa/-/commit/07dc3d4238e57901ccf98e0b506d9aad2c86b9d9
+# https://bugzilla.redhat.com/show_bug.cgi?id=2036600
+# https://bugzilla.redhat.com/show_bug.cgi?id=2040771
+Patch0001: 0001-iris-implement-inter-context-busy-tracking.patch
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
@@ -547,6 +552,12 @@ done
 %endif
 
 %changelog
+* Tue Jan 25 2022 Dave Airlie <airlied@redhat.com> - 21.3.4-1
+- Update to 23.1.4 for gbm and leak fixes, add iris regression fix
+
+* Thu Nov 18 2021 Dave Airlie <airlied@redhat.com> - 21.3.0-1
+- rebase to 23.1.0
+
 * Thu Jul 22 2021 Dave Airlie <airlied@redhat.com> - 21.1.5-1
 - Fix vulkan sw with wayland, pull in .4 + .5 fixes
 
