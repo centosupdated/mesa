@@ -37,7 +37,7 @@
 
 Name:           mesa
 Summary:        Mesa graphics libraries
-Version:        22.1.1
+Version:        22.1.5
 Release:        1%{?rctag:.%{rctag}}%{?dist}
 
 License:        MIT
@@ -54,6 +54,8 @@ Source4:        Mesa-MLAA-License-Clarification-Email.txt
 
 Patch0:	lavapipe-disable-env-var.patch
 
+Patch1: 0001-llvmpipe-make-last_fence-a-screen-rast-object-not-a-.patch
+Patch2: 0002-llvmpipe-keep-context-list-and-use-to-track-resource.patch
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
 
@@ -544,6 +546,9 @@ done
 %endif
 
 %changelog
+* Tue Aug 09 2022 Dave Airlie <airlied@redhat.com> - 22.1.5-1
+- Update to 22.1.5 - add some crocus and llvmpipe fixes
+
 * Mon Jun 06 2022 Dave Airlie <airlied@redhat.com> - 22.1.1-1
 - Update to 22.1.1 - switch to crocus, drop legacy unused i965 driver.
 
