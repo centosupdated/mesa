@@ -8,15 +8,14 @@
 %global with_omx 1
 %global with_opencl 1
 %endif
-%global base_dri nouveau,r100,r200
 %global base_vulkan ,amd
 %endif
 
 %ifarch %{ix86} x86_64
 %global with_iris   1
+%global with_crocus   1
 %global with_vmware 1
 %global with_xa     1
-%global platform_dri ,i915,i965
 %global platform_vulkan ,intel
 %endif
 
@@ -49,16 +48,13 @@
 %bcond_with valgrind
 %endif
 
-%if !0%{?rhel}
-%global dri_drivers %{?base_dri}%{?platform_dri}
-%endif
 %global vulkan_drivers swrast%{?base_vulkan}%{?platform_vulkan}
 
 Name:           mesa
 Summary:        Mesa graphics libraries
-%global ver 21.3.4
+%global ver 22.1.5
 Version:        %{lua:ver = string.gsub(rpm.expand("%{ver}"), "-", "~"); print(ver)}
-Release:        2%{?dist}
+Release:        1%{?dist}
 License:        MIT
 URL:            http://www.mesa3d.org
 
@@ -68,11 +64,9 @@ Source0:        https://mesa.freedesktop.org/archive/%{name}-%{ver}.tar.xz
 # Fedora opts to ignore the optional part of clause 2 and treat that code as 2 clause BSD.
 Source1:        Mesa-MLAA-License-Clarification-Email.txt
 
-# Patches to fix Intel blinking, see:
-# https://gitlab.freedesktop.org/pzanoni/mesa/-/commit/07dc3d4238e57901ccf98e0b506d9aad2c86b9d9
-# https://bugzilla.redhat.com/show_bug.cgi?id=2036600
-# https://bugzilla.redhat.com/show_bug.cgi?id=2040771
-Patch0001: 0001-iris-implement-inter-context-busy-tracking.patch
+# two llvmpipe multi-context fixes
+Patch10: 0001-llvmpipe-make-last_fence-a-screen-rast-object-not-a-.patch
+Patch11: 0002-llvmpipe-keep-context-list-and-use-to-track-resource.patch
 
 BuildRequires:  meson >= 0.45
 BuildRequires:  gcc
@@ -326,10 +320,9 @@ cp %{SOURCE1} docs/
 %meson \
   -Dplatforms=x11,wayland \
   -Ddri3=enabled \
-  -Ddri-drivers=%{?dri_drivers} \
   -Dosmesa=true \
 %if 0%{?with_hardware}
-  -Dgallium-drivers=swrast,virgl,nouveau%{?with_r300:,r300}%{?with_iris:,iris}%{?with_vmware:,svga}%{?with_radeonsi:,radeonsi}%{?with_r600:,r600}%{?with_freedreno:,freedreno}%{?with_etnaviv:,etnaviv}%{?with_tegra:,tegra}%{?with_vc4:,vc4}%{?with_v3d:,v3d}%{?with_kmsro:,kmsro}%{?with_lima:,lima}%{?with_panfrost:,panfrost}%{?with_vulkan_hw:,zink} \
+  -Dgallium-drivers=swrast,virgl,nouveau%{?with_r300:,r300}%{?with_crocus:,crocus}%{?with_iris:,iris}%{?with_vmware:,svga}%{?with_radeonsi:,radeonsi}%{?with_r600:,r600}%{?with_freedreno:,freedreno}%{?with_etnaviv:,etnaviv}%{?with_tegra:,tegra}%{?with_vc4:,vc4}%{?with_v3d:,v3d}%{?with_kmsro:,kmsro}%{?with_lima:,lima}%{?with_panfrost:,panfrost}%{?with_vulkan_hw:,zink} \
 %else
   -Dgallium-drivers=swrast,virgl \
 %endif
@@ -491,10 +484,7 @@ popd
 %{_libdir}/dri/radeonsi_dri.so
 %endif
 %ifarch %{ix86} x86_64
-%if !0%{?rhel}
-%{_libdir}/dri/i915_dri.so
-%{_libdir}/dri/i965_dri.so
-%endif
+%{_libdir}/dri/crocus_dri.so
 %{_libdir}/dri/iris_dri.so
 %endif
 %ifarch %{arm} aarch64
@@ -550,11 +540,13 @@ popd
 %{_libdir}/dri/ili9341_dri.so
 %{_libdir}/dri/imx-dcss_dri.so
 %{_libdir}/dri/kirin_dri.so
+%{_libdir}/dri/komeda_dri.so
 %{_libdir}/dri/mali-dp_dri.so
 %{_libdir}/dri/mediatek_dri.so
 %{_libdir}/dri/meson_dri.so
 %{_libdir}/dri/mi0283qt_dri.so
 %{_libdir}/dri/pl111_dri.so
+%{_libdir}/dri/rcar-du_dri.so
 %{_libdir}/dri/repaper_dri.so
 %{_libdir}/dri/rockchip_dri.so
 %{_libdir}/dri/st7586_dri.so
@@ -589,6 +581,7 @@ popd
 %{_libdir}/libVkLayer_MESA_device_select.so
 %{_datadir}/vulkan/implicit_layer.d/VkLayer_MESA_device_select.json
 %if 0%{?with_vulkan_hw}
+%{_datadir}/drirc.d/00-radv-defaults.conf
 %{_libdir}/libvulkan_radeon.so
 %{_datadir}/vulkan/icd.d/radeon_icd.*.json
 %ifarch %{ix86} x86_64
@@ -604,6 +597,15 @@ popd
 %endif
 
 %changelog
+* Wed Aug 10 2022 Dave Airlie <airlied@redhat.com> - 22.1.5-1
+- rebase to 22.1.5 + llvmpipe fixes
+
+* Fri Aug 05 2022 Dave Airlie <airlied@redhat.com> - 22.1.1-2
+- fixup bug with missing crocus
+
+* Mon Jun 13 2022 Dave Airlie <airlied@redhat.com> - 22.1.1-1
+- rebase to 22.1.1
+
 * Tue Jan 25 2022 Dave Airlie <airlied@redhat.com> - 21.3.4-2
 - Add iris regression fix.
 
