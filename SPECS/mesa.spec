@@ -33,12 +33,12 @@
 
 %global sanitize 0
 
-%global rctag rc4
+#global rctag rc4
 
 Name:           mesa
 Summary:        Mesa graphics libraries
 Version:        22.3.0
-Release:        0.4%{?rctag:.%{rctag}}%{?dist}
+Release:        1%{?rctag:.%{rctag}}%{?dist}
 
 License:        MIT
 URL:            http://www.mesa3d.org
@@ -55,6 +55,7 @@ Source4:        Mesa-MLAA-License-Clarification-Email.txt
 Patch0:	lavapipe-disable-env-var.patch
 
 Patch10: gnome-shell-glthread-disable.patch
+Patch11: 0001-glx-fix-xshm-check-to-init-xshm_opcode.patch
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
@@ -552,6 +553,9 @@ done
 %endif
 
 %changelog
+* Wed Dec 07 2022 Dave Airlie <airlied@redhat.com> - 22.3.0-1
+- Update to 22.3.0 final + fix mit-shm regression
+
 * Fri Nov 25 2022 Dave Airlie <airlied@redhat.com> - 22.3.0-0.4
 - Disable glthread for gnome-shell
 
