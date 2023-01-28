@@ -38,7 +38,7 @@
 Name:           mesa
 Summary:        Mesa graphics libraries
 Version:        22.3.0
-Release:        1%{?rctag:.%{rctag}}%{?dist}
+Release:        2%{?rctag:.%{rctag}}%{?dist}
 
 License:        MIT
 URL:            http://www.mesa3d.org
@@ -56,6 +56,7 @@ Patch0:	lavapipe-disable-env-var.patch
 
 Patch10: gnome-shell-glthread-disable.patch
 Patch11: 0001-glx-fix-xshm-check-to-init-xshm_opcode.patch
+Patch12: radeonsi-turn-off-glthread.patch
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
@@ -553,6 +554,9 @@ done
 %endif
 
 %changelog
+* Fri Jan 27 2023 Dave Airlie <airlied@redhat.com> - 22.3.0-2
+- disable glthread for radeonsi (breaks totem)
+
 * Wed Dec 07 2022 Dave Airlie <airlied@redhat.com> - 22.3.0-1
 - Update to 22.3.0 final + fix mit-shm regression
 
