@@ -26,18 +26,18 @@
 %endif
 
 %if 0%{?with_vulkan_hw}
-%define vulkan_drivers swrast,intel,amd
+%define vulkan_drivers swrast,intel,intel_hasvk,amd
 %else
 %define vulkan_drivers swrast
 %endif
 
 %global sanitize 0
 
-#global rctag rc2
+#global rctag rc4
 
 Name:           mesa
 Summary:        Mesa graphics libraries
-Version:        22.1.5
+Version:        22.3.0
 Release:        2%{?rctag:.%{rctag}}%{?dist}
 
 License:        MIT
@@ -54,9 +54,9 @@ Source4:        Mesa-MLAA-License-Clarification-Email.txt
 
 Patch0:	lavapipe-disable-env-var.patch
 
-Patch1: 0001-llvmpipe-make-last_fence-a-screen-rast-object-not-a-.patch
-Patch2: 0002-llvmpipe-keep-context-list-and-use-to-track-resource.patch
-Patch3: 0001-llvmpipe-finish-rendering-before-flushing-frontbuffe.patch
+Patch10: gnome-shell-glthread-disable.patch
+Patch11: 0001-glx-fix-xshm-check-to-init-xshm_opcode.patch
+Patch12: radeonsi-turn-off-glthread.patch
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
@@ -80,6 +80,7 @@ BuildRequires:  libxshmfence-devel
 BuildRequires:  elfutils
 BuildRequires:  python3-devel
 BuildRequires:  gettext
+BuildRequires:  glslang
 BuildRequires: %{llvm_pkg_prefix}llvm-devel >= 3.4-7
 %if 0%{?with_opencl}
 BuildRequires: %{llvm_pkg_prefix}clang-devel >= 3.0
@@ -87,7 +88,7 @@ BuildRequires: %{llvm_pkg_prefix}clang-devel >= 3.0
 BuildRequires: elfutils-libelf-devel
 BuildRequires: libudev-devel
 BuildRequires: bison flex
-BuildRequires: pkgconfig(wayland-client)
+BuildRequires: pkgconfig(wayland-client) >= 1.21.0
 BuildRequires: pkgconfig(wayland-server)
 BuildRequires: pkgconfig(wayland-protocols)
 %if 0%{?with_vdpau}
@@ -155,6 +156,7 @@ Requires:       libglvnd-egl%{?_isa} >= 1:1.2.0-1
 Summary:        Mesa libEGL development package
 Requires:       %{name}-libEGL%{?_isa} = %{?epoch:%{epoch}:}%{version}-%{release}
 Requires:       libglvnd-devel%{?_isa} >= 1:1.2.0-1
+Requires:       libwayland-client >= 1.21.0
 Provides:       libEGL-devel
 Provides:       libEGL-devel%{?_isa}
 
@@ -284,6 +286,7 @@ Requires:       %{name}-libd3d%{?_isa} = %{?epoch:%{epoch}:}%{version}-%{release
 %package vulkan-drivers
 Summary:        Mesa Vulkan drivers
 Requires:       vulkan%{_isa}
+Requires:       libwayland-client >= 1.21.0
 
 %description vulkan-drivers
 The drivers with support for the Vulkan API.
@@ -330,8 +333,7 @@ export ASFLAGS="--generate-missing-build-notes=yes"
 %else
   -Dgallium-drivers=swrast,virgl \
 %endif
-  -Dgallium-vdpau=%{?with_vdpau:true}%{!?with_vdpau:false} \
-  -Dgallium-xvmc=false \
+  -Dgallium-vdpau=%{?with_vdpau:enabled}%{!?with_vdpau:disabled} \
   -Dgallium-omx=%{?with_omx:bellagio}%{!?with_omx:disabled} \
   -Dgallium-va=%{?with_vaapi:true}%{!?with_vaapi:false} \
   -Dgallium-xa=%{?with_xa:true}%{!?with_xa:false} \
@@ -345,7 +347,7 @@ export ASFLAGS="--generate-missing-build-notes=yes"
   -Dopengl=true \
   -Dgbm=enabled \
   -Dglx=dri \
-  -Degl=true \
+  -Degl=enabled \
   -Dglvnd=true \
   -Dmicrosoft-clc=disabled \
   -Dllvm=true \
@@ -411,7 +413,7 @@ done
 %files libEGL-devel
 %dir %{_includedir}/EGL
 %{_includedir}/EGL/eglmesaext.h
-%{_includedir}/EGL/eglextchromium.h
+%{_includedir}/EGL/eglext_angle.h
 
 %post libglapi -p /sbin/ldconfig
 %postun libglapi -p /sbin/ldconfig
@@ -519,6 +521,7 @@ done
 %endif
 %if 0%{?with_vdpau}
 %files vdpau-drivers
+%{_libdir}/vdpau/libvdpau_virtio_gpu.so.1*
 %{_libdir}/vdpau/libvdpau_nouveau.so.1*
 %{_libdir}/vdpau/libvdpau_r600.so.1*
 %{_libdir}/vdpau/libvdpau_radeonsi.so.1*
@@ -528,13 +531,16 @@ done
 %files vulkan-drivers
 %if 0%{?with_vulkan_hw}
 %{_libdir}/libvulkan_intel.so
+%{_libdir}/libvulkan_intel_hasvk.so
 %{_libdir}/libvulkan_radeon.so
 %{_datadir}/drirc.d/00-radv-defaults.conf
 %ifarch x86_64
 %{_datadir}/vulkan/icd.d/intel_icd.x86_64.json
+%{_datadir}/vulkan/icd.d/intel_hasvk_icd.x86_64.json
 %{_datadir}/vulkan/icd.d/radeon_icd.x86_64.json
 %else
 %{_datadir}/vulkan/icd.d/intel_icd.i686.json
+%{_datadir}/vulkan/icd.d/intel_hasvk_icd.i686.json
 %{_datadir}/vulkan/icd.d/radeon_icd.i686.json
 %endif
 %endif
@@ -548,8 +554,23 @@ done
 %endif
 
 %changelog
-* Thu Sep 01 2022 Dave Airlie <airlied@redhat.com< - 22.1.5-2
-- Fix frontbuffer rendering regression
+* Fri Jan 27 2023 Dave Airlie <airlied@redhat.com> - 22.3.0-2
+- disable glthread for radeonsi (breaks totem)
+
+* Wed Dec 07 2022 Dave Airlie <airlied@redhat.com> - 22.3.0-1
+- Update to 22.3.0 final + fix mit-shm regression
+
+* Fri Nov 25 2022 Dave Airlie <airlied@redhat.com> - 22.3.0-0.4
+- Disable glthread for gnome-shell
+
+* Thu Nov 24 2022 Dave Airlie <airlied@redhat.com> - 22.3.0-0.3
+- Update to 22.3.0-rc4 + fix wayland dep version
+
+* Wed Nov 23 2022 Dave Airlie <airlied@redhat.com> - 22.3.0-0.2
+- Update to 22.3.0-rc3 + fix glthread regression fix
+
+* Fri Nov 11 2022 Dave Airlie <airlied@redhat.com> - 22.3.0-0.1
+- Update to 22.3.0-rc2
 
 * Tue Aug 09 2022 Dave Airlie <airlied@redhat.com> - 22.1.5-1
 - Update to 22.1.5 - add some crocus and llvmpipe fixes
